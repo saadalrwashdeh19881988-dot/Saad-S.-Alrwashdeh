@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Dr. Saad S. Alrwashdeh — Projects</title>
+  <!-- Tailwind (CDN) -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- React + ReactDOM (CDN) -->
+  <script crossorigin src="https://unpkg.com/react@18/umd/react.development.js"></script>
+  <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"></script>
+  <!-- Babel so we can write JSX in the browser -->
+  <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+  <style>
+    body { background: #fff; }
+  </style>
+</head>
+<body class="antialiased">
+  <div id="root"></div>
+
+  <script type="text/babel">
+    // ====== EDIT THESE BLOCKS ======
+    const PROFILE = {
+      name: "Dr. Saad S. Alrwashdeh",
+      title: "Associate Professor of Marine Engineering Technology",
+      affiliation: "Sharjah Maritime Academy (SMA), UAE",
+      links: [
+        { label: "Scopus", href: "https://www.scopus.com" },
+        { label: "ORCID", href: "https://orcid.org" },
+        { label: "LinkedIn", href: "https://www.linkedin.com" },
+        { label: "ResearchGate", href: "https://www.researchgate.net" },
+        { label: "Google Scholar", href: "https://scholar.google.com" },
+      ],
+    };
+
+    const PROJECTS = [
+      {
+        id: 1,
+        title: "Decarbonizing Maritime Infrastructure: 5 MW Grid-Connected PV Framework for Khorfakkan Port",
+        role: "PI",
+        sponsor: "Theoretical Study",
+        start: "2025-01-01",
+        end: "2025-10-01",
+        status: "Ongoing",
+        type: "Funded", // Funded | Patent | Design | Internal
+        keywords: ["PV", "Ports", "Decarbonization", "UAE"],
+        summary: "Comprehensive technical & environmental analysis, system sizing, grid integration, and optimization scenarios for a 5 MW on-grid PV system (no battery).",
+      },
+      {
+        id: 2,
+        title: "Adaptive Azimuth Control for Photovoltaic Panels in UAE Climates",
+        role: "PI",
+        sponsor: "IJATEE (Accepted)",
+        start: "2024-02-01",
+        end: "2024-12-15",
+        status: "Completed",
+        type: "Internal",
+        keywords: ["PV", "Azimuth", "Optimization"],
+        summary: "Parametric investigation of azimuth modulation to maximize energy yield across seasonal and shading regimes; includes control envelopes."
+      },
+      {
+        id: 3,
+        title: "PEMFC Flow-Field Channel Redesign to Mitigate Washout & Enhance Water Management",
+        role: "Co-I",
+        sponsor: "Lab-scale Simulation",
+        start: "2023-06-01",
+        end: "2025-04-01",
+        status: "Ongoing",
+        type: "Funded",
+        keywords: ["PEMFC", "Flow-field", "MPL", "GDL"],
+        summary: "Multi-physics CFD exploring channel geometries, MPL modifications, and GDL structures to stabilize water transport and heat rejection."
+      }
+    ];
+    // ====== STOP EDITING ======
+
+    const SECTIONS = [
+      { key: "overview", label: "Overview" },
+      { key: "projects", label: "Projects" },
+      { key: "contact", label: "Contact" },
+    ];
+
+    const yearFrom = (dateStr) => {
+      if (!dateStr) return "";
+      const d = new Date(dateStr);
+      return isNaN(d) ? "" : d.getFullYear();
+    };
+
+    const ProjectCard = ({ p }) => (
+      <div className="rounded-2xl p-5 shadow-sm ring-1 ring-slate-200 bg-slate-50">
+        <div className="flex flex-wrap items-start justify-between gap-3">
+          <div className="min-w-0">
+            <h3 className="text-lg font-semibold leading-snug text-slate-900">{p.title}</h3>
+            <p className="mt-1 text-sm text-slate-600">
+              <span className="font-medium">Role:</span> {p.role} · <span className="font-medium">Sponsor:</span> {p.sponsor}
+            </p>
+            <p className="text-sm text-slate-600">
+              <span className="font-medium">Period:</span> {yearFrom(p.start)}–{yearFrom(p.end)} · <span className="font-medium">Status:</span> {p.status}
+            </p>
+          </div>
+          <span className="shrink-0 rounded-full px-3 py-1 text-xs font-medium ring-1 ring-slate-200 bg-white">{p.type}</span>
+        </div>
+        <p className="mt-3 text-sm leading-6 text-slate-700">{p.summary}</p>
+        {Array.isArray(p.keywords) && p.keywords.length > 0 && (
+          <div className="mt-3 flex flex-wrap gap-2">
+            {p.keywords.map(k => (
+              <span key={k} className="rounded-full px-2 py-1 text-xs bg-slate-100">#{k}</span>
+            ))}
+          </div>
+        )}
+      </div>
+    );
+
+    function App() {
+      const [q, setQ] = React.useState("");
+      const [type, setType] = React.useState("All");
+      const [year, setYear] = React.useState("All");
+      const [sort, setSort] = React.useState("newest");
+
+      const years = React.useMemo(() => {
+        const ys = new Set();
+        PROJECTS.forEach(p => [p.start, p.end].forEach(d => { const y = yearFrom(d); if (y) ys.add(y); }));
+        return ["All", ...Array.from(ys).sort((a,b) => b - a)];
+      }, []);
+
+      const types = React.useMemo(() => ["All", ...Array.from(new Set(PROJECTS.map(p => p.type)))], []);
+
+      const filtered = React.useMemo(() => {
+        let arr = [...PROJECTS];
+        if (q.trim()) {
+          const s = q.toLowerCase();
+          arr = arr.filter(p =>
+            p.title.toLowerCase().includes(s) ||
+            p.summary.toLowerCase().includes(s) ||
+            (p.keywords || []).some(k => k.toLowerCase().includes(s))
+          );
+        }
+        if (type !== "All") arr = arr.filter(p => p.type === type);
+        if (year !== "All") arr = arr.filter(p => [yearFrom(p.start), yearFrom(p.end)].includes(Number(year)));
+        if (sort === "newest") arr.sort((a,b) => new Date(b.start) - new Date(a.start));
+        if (sort === "oldest") arr.sort((a,b) => new Date(a.start) - new Date(b.start));
+        return arr;
+      }, [q, type, year, sort]);
+
+      return (
+        <div className="min-h-screen bg-white">
+          {/* Header */}
+          <header className="sticky top-0 z-10 border-b border-slate-200 bg-white/80 backdrop-blur">
+            <div className="mx-auto max-w-6xl px-4 py-4">
+              <div className="flex flex-wrap items-center justify-between gap-4">
+                <div className="min-w-0">
+                  <h1 className="text-2xl font-bold text-slate-900">{PROFILE.name}</h1>
+                  <p className="text-sm text-slate-600">{PROFILE.title} · {PROFILE.affiliation}</p>
+                </div>
+                <nav className="flex flex-wrap items-center gap-3 text-sm">
+                  {SECTIONS.map(s => (
+                    <a key={s.key} href={"#" + s.key} className="rounded-full px-3 py-1 font-medium text-slate-700 hover:bg-slate-100">{s.label}</a>
+                  ))}
+                </nav>
+              </div>
+            </div>
+          </header>
+
+          {/* Links */}
+          <div className="mx-auto max-w-6xl px-4 py-3">
+            <div className="flex flex-wrap items-center gap-3 text-sm">
+              {PROFILE.links.map(l => (
+                <a key={l.label} href={l.href} target="_blank" rel="noreferrer" className="rounded-full border border-slate-200 px-3 py-1 hover:bg-slate-50">{l.label}</a>
+              ))}
+            </div>
+          </div>
+
+          {/* Projects */}
+          <main id="projects" className="mx-auto max-w-6xl px-4 py-6">
+            <div className="mb-4 flex flex-wrap items-end justify-between gap-4">
+              <div>
+                <h2 className="text-xl font-semibold text-slate-900">Projects</h2>
+                <p className="text-sm text-slate-600">Search, filter, and browse your project portfolio.</p>
+              </div>
+              <div className="flex flex-wrap items-center gap-2">
+                <input className="w-56 rounded-xl border border-slate-200 px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-slate-300"
+                       placeholder="Search projects..."
+                       value={q}
+                       onChange={e => setQ(e.target.value)} />
+                <select className="rounded-xl border border-slate-200 px-3 py-2 text-sm" value={type} onChange={e => setType(e.target.value)}>
+                  {types.map(t => <option key={t}>{t}</option>)}
+                </select>
+                <select className="rounded-xl border border-slate-200 px-3 py-2 text-sm" value={year} onChange={e => setYear(e.target.value)}>
+                  {years.map(y => <option key={y}>{y}</option>)}
+                </select>
+                <select className="rounded-xl border border-slate-200 px-3 py-2 text-sm" value={sort} onChange={e => setSort(e.target.value)}>
+                  <option value="newest">Newest first</option>
+                  <option value="oldest">Oldest first</option>
+                </select>
+              </div>
+            </div>
+
+            <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+              {filtered.map(p => <ProjectCard key={p.id} p={p} />)}
+            </div>
+          </main>
+
+          {/* Footer */}
+          <footer className="border-t border-slate-200 py-8">
+            <div className="mx-auto max-w-6xl px-4 text-sm text-slate-600">
+              <p>© <span id="y"></span> {PROFILE.name}. Built with ❤️.</p>
+            </div>
+          </footer>
+        </div>
+      );
+    }
+
+    ReactDOM.createRoot(document.getElementById("root")).render(<App />);
+    document.getElementById("y").textContent = new Date().getFullYear();
+  </script>
+</body>
+</html>
